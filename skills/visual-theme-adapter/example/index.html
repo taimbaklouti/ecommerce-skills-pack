@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visual theme adapter example</title>
+<style>
+:root {
+  --bg: #f7f2e8; --bg-2: #ede4d6; --ink: 35, 33, 29;
+  --text: rgb(var(--ink)); --text-soft: rgba(var(--ink), 0.9);
+  --accent: #38544c; --accent-2: #a7603f; --label: #fbfaf6;
+  --hairline: rgba(var(--ink), 0.12);
+  --page: 900px; --gutter: 24px; --radius: 3px;
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --font: 'Jost', 'Helvetica Neue', Arial, sans-serif;
+}
+[data-theme="dark"] {
+  --bg: #1c1b18; --bg-2: #2a2824; --ink: 240, 236, 228;
+  --text: rgb(var(--ink)); --text-soft: rgba(var(--ink), 0.85);
+  --accent: #8fb3a8; --accent-2: #d48a6a; --label: #1c1b18;
+  --hairline: rgba(var(--ink), 0.15);
+}
+*{box-sizing:border-box}body{margin:0;font-family:var(--font);font-size:16px;line-height:1.65;letter-spacing:.06em;color:var(--text-soft);background:var(--bg);transition:background .3s,color .3s}
+h1,h2,h3{font-weight:600;letter-spacing:.02rem;line-height:1.127;color:var(--text);margin:0}
+.page-width{max-width:var(--page);margin:0 auto;padding:0 var(--gutter)}
+.button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 24px;border:0;border-radius:var(--radius);background:var(--accent);color:var(--label);font-weight:700;cursor:pointer}
+.card{background:var(--bg-2);border-radius:var(--radius);padding:20px;border:1px solid var(--hairline)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin:24px 0}
+.toggle{margin:24px 0}
+input,select{font:inherit;padding:8px 12px;border:1px solid var(--hairline);border-radius:var(--radius);background:var(--bg);color:var(--text)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main class="page-width" style="padding:32px 0">
+  <h1>Theme adapter</h1>
+  <p>Switch the theme to see all components re-skin from CSS variables only.</p>
+  <div class="toggle"><button class="button" id="themeToggle">Toggle dark theme</button></div>
+  <div class="row">
+    <div class="card"><h3>Card</h3><p>Uses --bg-2 and --hairline.</p><button class="button">Action</button></div>
+    <div class="card"><h3>Input</h3><input type="text" placeholder="Type here"></div>
+    <div class="card"><h3>Accent</h3><p style="color:var(--accent)">Accent text uses --accent.</p></div>
+  </div>
+</main>
+<script>
+(function(){
+  var btn=document.getElementById('themeToggle');
+  btn.addEventListener('click',function(){
+    var html=document.documentElement;
+    html.setAttribute('data-theme', html.getAttribute('data-theme')==='dark'?'light':'dark');
+  });
+})();
+</script>
+</body>
+</html>

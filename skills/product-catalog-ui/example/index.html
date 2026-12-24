@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product catalog UI example</title>
+<style>
+:root{--bg:#f7f2e8;--bg-2:#ede4d6;--ink:35,33,29;--text:rgb(var(--ink));--text-soft:rgba(var(--ink),.9);--accent:#38544c;--label:#fbfaf6;--hairline:rgba(var(--ink),.12);--page:900px;--gutter:20px;--radius:3px}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;font-size:16px;line-height:1.6;color:var(--text-soft);background:var(--bg)}
+img{max-width:100%;display:block;height:auto}a{color:inherit;text-decoration:none}ul{margin:0;padding:0;list-style:none}
+.page-width{max-width:var(--page);margin:0 auto;padding:0 var(--gutter)}
+.product-grid{display:grid;gap:24px;grid-template-columns:repeat(2,1fr)}
+@media(min-width:750px){.product-grid{grid-template-columns:repeat(3,1fr)}}
+.product-card{display:flex;flex-direction:column}
+.product-card__media{display:block;overflow:hidden;background:var(--bg-2);position:relative}
+.product-card__media img{width:100%;aspect-ratio:1/1;object-fit:cover;transition:transform .5s ease}
+.product-card__media:hover img{transform:scale(1.03)}
+.product-card__badge{position:absolute;top:8px;left:8px;background:var(--bg);color:var(--text);font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px}
+.product-card__info{padding:12px 6px 10px;text-align:center;display:flex;flex-direction:column;flex:1}
+.product-card__title{font-size:14px;font-weight:600;margin:0 0 4px;color:var(--text)}
+.product-card__price{font-size:15px;font-weight:700;margin:0;color:var(--accent)}
+.product-card .button{margin:8px 8px 0;width:calc(100%-16px);align-self:center;background:transparent;border:1px solid var(--hairline);border-radius:var(--radius);padding:8px 12px;cursor:pointer;font:inherit}
+.variant-list{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.variant-chip{padding:8px 14px;border:1px solid var(--hairline);border-radius:var(--radius);background:var(--bg);cursor:pointer;font:inherit}
+.variant-chip[aria-pressed="true"]{background:var(--accent);color:var(--label);border-color:var(--accent)}
+.variant-chip:disabled{opacity:.45;cursor:not-allowed}
+.filter-panel{margin:20px 0;padding:16px;background:var(--bg-2);border-radius:var(--radius)}
+.filter-group{margin:0 0 12px;border:0;padding:0}
+.filter-group legend{font-weight:600;margin-bottom:6px}
+.empty-note{display:none;text-align:center;padding:24px;color:var(--text-soft)}
+.empty-note:not([hidden]){display:block}
+</style>
+</head>
+<body>
+<main class="page-width" style="padding-top:24px">
+  <h1>Collection</h1>
+  <div class="filter-panel">
+    <fieldset class="filter-group"><legend>Availability</legend><label><input type="checkbox" data-filter-availability value="in"> In stock</label></fieldset>
+    <fieldset class="filter-group"><legend>Type</legend><label><input type="checkbox" data-filter-type value="Mug"> Mug</label> <label><input type="checkbox" data-filter-type value="Bowl"> Bowl</label></fieldset>
+    <fieldset class="filter-group"><legend>Price</legend>
+      <label><input type="checkbox" data-filter-price value="0-6000"> Under $60</label>
+      <label><input type="checkbox" data-filter-price value="6000-10000"> $60 – $100</label>
+    </fieldset>
+    <button type="button" data-apply-filters>Apply</button>
+    <button type="button" data-clear-filters>Remove all</button>
+    <span data-count>4 products</span>
+  </div>
+  <div class="product-grid" data-products>
+    <div class="grid-item" data-handle="mug" data-price="3200" data-title="Tide Mug" data-type="Mug" data-stock="in">
+      <article class="product-card">
+        <a class="product-card__media" href="/products/mug" aria-label="Tide Mug"><img src="https://picsum.photos/seed/mug/400/400" alt="Tide Mug" width="400" height="400" loading="lazy"></a>
+        <div class="product-card__info"><h3 class="product-card__title"><a href="/products/mug">Tide Mug</a></h3><p class="product-card__price">$32.00</p><a class="button" href="/products/mug">Add to cart</a></div>
+      </article>
+    </div>
+    <div class="grid-item" data-handle="bowl" data-price="8400" data-title="Dune Bowl" data-type="Bowl" data-stock="out">
+      <article class="product-card">
+        <a class="product-card__media" href="/products/bowl" aria-label="Dune Bowl"><img src="https://picsum.photos/seed/bowl/400/400" alt="Dune Bowl" width="400" height="400" loading="lazy"><span class="product-card__badge">Sold out</span></a>
+        <div class="product-card__info"><h3 class="product-card__title"><a href="/products/bowl">Dune Bowl</a></h3><p class="product-card__price">$84.00</p><a class="button" href="/products/bowl">Choose options</a></div>
+      </article>
+    </div>
+  </div>
+  <p class="empty-note" data-empty hidden>No pieces match these filters.</p>
+
+  <h2 style="margin-top:32px">Variant chips</h2>
+  <p class="variant-label" id="variant-label-mug">Size</p>
+  <div class="variant-list" role="group" aria-labelledby="variant-label-mug">
+    <button type="button" class="variant-chip" data-variant="0" data-variant-id="v1" aria-pressed="true">Small</button>
+    <button type="button" class="variant-chip" data-variant="1" data-variant-id="v2" aria-pressed="false">Large</button>
+    <button type="button" class="variant-chip" data-variant="2" data-variant-id="v3" aria-pressed="false" disabled>XL — sold out</button>
+  </div>
+</main>
+<script>
+(function(){
+  var grid=document.querySelector('[data-products]');
+  var items=Array.prototype.slice.call(grid.querySelectorAll('.grid-item'));
+  var countEl=document.querySelector('[data-count]');
+  var emptyEl=document.querySelector('[data-empty]');
+  var panel=document.querySelector('.filter-panel');
+  function applyFilters(){
+    var wantStock=panel.querySelectorAll('[data-filter-availability]:checked').length>0;
+    var types=Array.prototype.slice.call(panel.querySelectorAll('[data-filter-type]:checked')).map(function(i){return i.value;});
+    var bands=Array.prototype.slice.call(panel.querySelectorAll('[data-filter-price]:checked')).map(function(i){return i.value.split('-').map(Number);});
+    var shown=0;
+    items.forEach(function(el){
+      var price=+el.dataset.price; var ok=true;
+      if(wantStock && el.dataset.stock!=='in') ok=false;
+      if(types.length && types.indexOf(el.dataset.type)===-1) ok=false;
+      if(bands.length && !bands.some(function(b){return price>=b[0] && price<b[1];})) ok=false;
+      el.hidden=!ok; if(ok) shown+=1;
+    });
+    countEl.textContent=shown+(shown===1?' product':' products');
+    emptyEl.hidden=shown!==0;
+  }
+  panel.querySelector('[data-apply-filters]').addEventListener('click',applyFilters);
+  panel.querySelector('[data-clear-filters]').addEventListener('click',function(){
+    panel.querySelectorAll('input[type="checkbox"]').forEach(function(i){i.checked=false;}); applyFilters();
+  });
+  panel.querySelectorAll('input[type="checkbox"]').forEach(function(i){i.addEventListener('change',applyFilters);});
+  applyFilters();
+  // variant chips
+  var chips=Array.prototype.slice.call(document.querySelectorAll('.variant-chip'));
+  chips.forEach(function(c){c.addEventListener('click',function(){
+    chips.forEach(function(x){x.setAttribute('aria-pressed',String(x===c));});
+  });});
+})();
+</script>
+</body>
+</html>
